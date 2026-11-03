@@ -27,7 +27,7 @@ struct _sgw_color_info{
 
 static void _sgc_convert(const SGC * const src,const unsigned int count,const struct _sgw_color_info * const info,unsigned char * const dst){
     const unsigned int bytes=info->pixel.bytes, shift_r=info->shift.r, shift_g=info->shift.g, shift_b=info->shift.b;
-    const unsigned long r_max=(1<<info->bits.r)-1, g_max=(1<<info->bits.g)-1, b_max=(1<<info->bits.b)-1;
+    const unsigned long r_max=(((unsigned long)1)<<info->bits.r)-1, g_max=(((unsigned long)1)<<info->bits.g)-1, b_max=(((unsigned long)1)<<info->bits.b)-1;
     unsigned int i,j;
     for(i=0;i<count;++i){
         const unsigned long pixel=(((src[i].r*r_max)/255)<<shift_r) | (((src[i].g*g_max)/255)<<shift_g) | (((src[i].b*b_max)/255)<<shift_b);

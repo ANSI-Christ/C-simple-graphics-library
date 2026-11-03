@@ -75,7 +75,7 @@ void sgm_circle(const SGM *m,int x,int y,unsigned int r,unsigned int t,const voi
 void sgm_oval(const SGM *m,int x,int y,unsigned int rx,unsigned int ry,const void *c);
 void sgm_ellipse(const SGM *m,int x,int y,unsigned int rx,unsigned int ry,unsigned int t,const void *c);
 
-void sgm_arc_cirlce(const SGM *m,int x,int y,unsigned int r,unsigned int t,double ang,double rot,const void *c);
+void sgm_arc_circle(const SGM *m,int x,int y,unsigned int r,unsigned int t,double ang,double rot,const void *c);
 void sgm_arc_ellipse(const SGM *m,int x,int y,unsigned int rx,unsigned int ry,unsigned int t,double ang,double rot,const void *c);
 
 void sgm_bmp(const SGM *m,const char *name);

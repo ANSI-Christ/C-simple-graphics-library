@@ -95,6 +95,7 @@ static LRESULT CALLBACK _sgw_WndProc(HWND hWnd,UINT message,WPARAM wParam,LPARAM
         case WM_SYSKEYDOWN: ((sgw_win*)GetWindowLongPtr(hWnd,GWLP_USERDATA))->message=WM_KEYDOWN; return (LRESULT)0;
         case WM_MOVE:
         case WM_SIZE: ((sgw_win*)GetWindowLongPtr(hWnd,GWLP_USERDATA))->message=message; break;
+        case WM_ERASEBKGND: return 1;
     }
     return DefWindowProcA(hWnd, message, wParam, lParam);
 }
@@ -102,7 +103,7 @@ static LRESULT CALLBACK _sgw_WndProc(HWND hWnd,UINT message,WPARAM wParam,LPARAM
 static int _sgw_register_class(sgw_win *const w){
     WNDCLASSA wc;
     memset(&wc,0,sizeof(wc));
-    snprintf(w->class_name,31,"SGW%p",w);
+    sprintf(w->class_name,"SGW%p",w);
     wc.lpfnWndProc=_sgw_WndProc;
     wc.hbrBackground=(HBRUSH)(COLOR_WINDOW+1);
     wc.lpszClassName=w->class_name;
@@ -306,6 +307,5 @@ enum SGE sgw_event(SGW * const _w,const int t,SGE * const e){
 #undef _SGW_RETURN_IF
 }
 
-#undef SGW_CLASS_NAME
 #undef SGW_STYLE
 #undef SGW_UNCONST

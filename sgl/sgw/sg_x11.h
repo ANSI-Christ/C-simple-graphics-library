@@ -377,7 +377,7 @@ enum SGE sgw_event(SGW * const _w,const int t,SGE *e){
                 gettimeofday(&tm_now,NULL);
                 _sgw_time_change(&tm_stop,-tm_now.tv_sec,-tm_now.tv_usec,tm);
                 if(tm->tv_sec<0) break;
-                else if(tm->tv_usec<=0) break;
+                else if(!tm->tv_sec && tm->tv_usec<=0) break;
             }
         }else break;
     }
