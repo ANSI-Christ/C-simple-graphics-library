@@ -664,7 +664,7 @@ void sgp_ellipse(const SGP * const p,const double x,const double y,const double 
     sgm_ellipse(p->m,(x-p->x1)*p->_.dx,(y-p->y1)*p->_.dy,rx*p->_.dx,ry*p->_.dy,t,c);
 }
 
-void sgp_arc_cirlce(const SGP * const p,const double x,const double y,const double r,const unsigned int t,const double ang,const double rot,const void * const c){
+void sgp_arc_circle(const SGP * const p,const double x,const double y,const double r,const unsigned int t,const double ang,const double rot,const void * const c){
     sgm_arc_ellipse(p->m,(x-p->x1)*p->_.dx,(y-p->y1)*p->_.dy,r*p->_.dx,r*p->_.dy,t,ang,rot,c);
 }
 

@@ -121,7 +121,7 @@ void sgp_circle(const SGP *p,double x,double y,double r,unsigned int t,const voi
 void sgp_oval(const SGP *p,double x,double y,double rx,double ry,const void *c);
 void sgp_ellipse(const SGP *p,double x,double y,double rx,double ry,unsigned int t,const void *c);
 
-void sgp_arc_cirlce(const SGP *p,double x,double y,double r,unsigned int t,double ang,double rot,const void *c);
+void sgp_arc_circle(const SGP *p,double x,double y,double r,unsigned int t,double ang,double rot,const void *c);
 void sgp_arc_ellipse(const SGP *p,double x,double y,double rx,double ry,unsigned int t,double ang,double rot,const void *c);
 
 void sgp_string(const SGP *p,double x,double y,const void *c,const SGF *f,enum SGF_ALIGN a,const char *s);
