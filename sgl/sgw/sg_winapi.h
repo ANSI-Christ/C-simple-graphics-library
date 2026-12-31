@@ -70,7 +70,7 @@ static void _sgw_get_color_info(const BITMAPINFO * const bm,struct _sgw_color_in
 
 typedef struct{
     struct _sgw w;
-    void *local_buffer;
+    unsigned char *local_buffer;
     HWND window;
     HCURSOR cursor[2];
     HDC dc;
@@ -78,7 +78,6 @@ typedef struct{
     BITMAPINFO bmi[1];
     struct _sgw_color_info ci[1];
     unsigned int color_max;
-    char class_name[32];
 }sgw_win;
 
 #define SGW_STYLE (WS_VISIBLE | WS_CAPTION | WS_SYSMENU | WS_BORDER | WS_MINIMIZEBOX | WS_CLIPSIBLINGS | WS_CLIPCHILDREN | WS_SIZEBOX | WS_MAXIMIZEBOX | WS_THICKFRAME)
@@ -100,13 +99,13 @@ static LRESULT CALLBACK _sgw_WndProc(HWND hWnd,UINT message,WPARAM wParam,LPARAM
     return DefWindowProcA(hWnd, message, wParam, lParam);
 }
 
-static int _sgw_register_class(sgw_win *const w){
+static int _sgw_register_class(sgw_win *const w,char * const buffer){
     WNDCLASSA wc;
     memset(&wc,0,sizeof(wc));
-    sprintf(w->class_name,"SGW%p",w);
+    sprintf(buffer,"SGW%p",w);
     wc.lpfnWndProc=_sgw_WndProc;
     wc.hbrBackground=(HBRUSH)(COLOR_WINDOW+1);
-    wc.lpszClassName=w->class_name;
+    wc.lpszClassName=buffer;
     return RegisterClassA(&wc);
 }
 
@@ -114,16 +113,18 @@ void sgw_close(SGW * const _w){
     SGW_UNCONST(w,_w);
     if(w){
         if(w->window){
+            char class_name[32];
             sgw_cursor(_w,1);
+            GetClassNameA(w->window,class_name,sizeof(class_name));
             ReleaseDC(w->window,w->dc);
             DestroyWindow(w->window);
+            UnregisterClassA(class_name,0);
         }
         if(w->cursor[0]){
             DestroyCursor(w->cursor[0]);
         }
         _w->deallocator(w->w.pixel);
         _w->deallocator(w->local_buffer);
-        UnregisterClassA(w->class_name,0);
         _w->deallocator(w);
     }
 }
@@ -143,7 +144,7 @@ static void _sgw_resize(sgw_win * const w){
         w->w.deallocator(w->w.pixel);
         w->w.deallocator(w->local_buffer);
         w->w.pixel=(SGC*)w->w.allocator(size*sizeof(*w->w.pixel));
-        w->local_buffer=w->w.allocator(size*w->ci->pixel.bytes);
+        w->local_buffer=(unsigned char*)w->w.allocator(size*w->ci->pixel.bytes);
         if(!w->w.pixel || !w->local_buffer)
             w->color_max=0;
     }
@@ -161,10 +162,12 @@ SGW *sgw_open(void*(*allocator)(size_t),void(*deallocator)(void*)){
         w->w.allocator=allocator;
         w->w.deallocator=deallocator;
         w->w.rectangle.flags=SGW_XYWH|SGW_MUTABLE;
-        if(!_sgw_register_class(w))
+        {char class_name[32];
+        if(!_sgw_register_class(w,class_name))
             break;
-        if( !(w->window=CreateWindowA(w->class_name," ",SGW_STYLE,50,50,100,100,NULL,NULL,NULL,w)) )
-            break;
+        if( !(w->window=CreateWindowA(class_name," ",SGW_STYLE,50,50,100,100,NULL,NULL,NULL,w)) ){
+            UnregisterClassA(class_name,0); break;
+        }}
         if( !(w->cursor[0]=CreateCursor(NULL, 0,0, 1,1, "\xff","\x00")) )
             break;
         w->dc=GetDC(w->window);
@@ -173,8 +176,8 @@ SGW *sgw_open(void*(*allocator)(size_t),void(*deallocator)(void*)){
         w->bmi->bmiHeader.biCompression=BI_RGB;
         w->bmi->bmiHeader.biPlanes=1;
         w->bmi->bmiHeader.biBitCount=32;
-        w->cursor[1]=(HCURSOR)GetClassLongPtr(w->window,GCLP_HCURSOR);
         _sgw_get_color_info(w->bmi,w->ci);
+        w->cursor[1]=(HCURSOR)GetClassLongPtr(w->window,GCLP_HCURSOR);
         _sgw_size(w);
         _sgw_resize(w);
         return &w->w;
@@ -206,7 +209,7 @@ void sgw_render(SGW * const _w){
     SGW_UNCONST(w,_w);
     const unsigned int width=_w->rectangle.w;
     const unsigned int height=_w->rectangle.h;
-    _sgc_convert(w->w.pixel,width*height,w->ci,(unsigned char*)w->local_buffer);
+    _sgc_convert(w->w.pixel,width*height,w->ci,w->local_buffer);
     SetDIBitsToDevice(w->dc, 0,0, width,height, 0,0, 0,height, w->local_buffer, w->bmi, DIB_RGB_COLORS);
 }
 
