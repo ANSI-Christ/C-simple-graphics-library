@@ -64,7 +64,7 @@
 #define _M_ENDIAN (\
     sizeof(long)==sizeof(char) ? ( ((unsigned char)-1)>255 ? M_ENDIAN_UND : M_ENDIAN_BIG) : (\
         ((const union{long l; struct{char x;}s;}){1}).s.x ? M_ENDIAN_LTL : (\
-            (sizeof(long)==4 && ((const union{long l; struct{char a,x;}s;}){1}).s.x) ? M_ENDIAN_PDP : M_ENDIAN_BIG \
+            (sizeof(long)==4 && ((const union{long l; struct{char a,_,x;}s;}){1}).s.x) ? M_ENDIAN_PDP : M_ENDIAN_BIG \
         )\
     )\
 )
